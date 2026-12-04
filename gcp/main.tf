@@ -1,9 +1,3 @@
-import {
-  for_each = local.project_services
-  to       = google_project.main[each.key]
-  id       = each.key
-}
-
 # The check covers a create-time setting, these projects are imported and never created here.
 #trivy:ignore:GCP-0010
 resource "google_project" "main" {
@@ -11,12 +5,9 @@ resource "google_project" "main" {
 
   project_id = each.key
   name       = each.key
-}
 
-import {
-  for_each = local.project_service_pairs
-  to       = google_project_service.main[each.key]
-  id       = each.key
+  # Dropping a project from the list must never delete it.
+  deletion_policy = "PREVENT"
 }
 
 resource "google_project_service" "main" {
@@ -29,18 +20,17 @@ resource "google_project_service" "main" {
   disable_on_destroy = false
 }
 
-import {
-  for_each = local.project_service_accounts
-  to       = google_service_account.project[each.key]
-  id       = "projects/${each.key}/serviceAccounts/${each.key}@${each.key}.iam.gserviceaccount.com"
-}
-
 resource "google_service_account" "project" {
   for_each = local.project_service_accounts
 
   project      = google_project.main[each.key].project_id
   account_id   = each.key
   display_name = "${each.key} Project Service Account"
+
+  # Dropping an entry would delete the account, unlike the APIs above.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 import {

@@ -108,7 +108,7 @@ locals {
     ]
   }
 
-  # One entry per project and API, keyed "project/api", which is also the import ID.
+  # One entry per project and API, keyed "project/api".
   project_service_pairs = merge([
     for project, services in local.project_services : {
       for service in services : "${project}/${service}" => {
