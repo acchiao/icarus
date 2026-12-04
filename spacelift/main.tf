@@ -22,6 +22,23 @@ resource "spacelift_stack" "admin" {
   }
 }
 
+# Adopts the role attached outside this config, it is what lets this stack manage the account.
+import {
+  to = spacelift_role_attachment.admin
+  id = "STACK/01M8ZVVD608MB126XTGVVR62KR"
+}
+
+resource "spacelift_role_attachment" "admin" {
+  stack_id = spacelift_stack.admin.id
+  role_id  = "01M8XFBRB44GJ76QF1SMDM0N2H" # Space admin, a system role
+  space_id = "root"
+
+  # Destroying this would strip the stack's own access.
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "spacelift_space" "workloads" {
   name            = "workloads"
   parent_space_id = "root"
