@@ -103,7 +103,6 @@ resource "spacelift_plugin" "infracost" {
   name               = "Infracost"
   stack_label        = "infracost"
   space_id           = "root"
-  labels             = ["cost estimation", "infrastructure"]
 
   # The API key was entered in the UI, a change here would recreate the plugin without it.
   lifecycle {
