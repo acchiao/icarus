@@ -33,7 +33,11 @@ jobs:
 
       - name: trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          # The version below is bumped by hand, so the upgrade notice is noise.
+          TRIVY_SKIP_VERSION_CHECK: true
         with:
+          version: v0.77.0
           scan-type: config
           severity: HIGH,CRITICAL
           exit-code: 1
