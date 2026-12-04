@@ -89,12 +89,6 @@ resource "spacelift_plugin" "trivy" {
   space_id           = spacelift_space.workloads.id
 }
 
-# Adopts the plugin installed in the Spacelift UI.
-import {
-  to = spacelift_plugin.infracost
-  id = "infracost"
-}
-
 data "spacelift_plugin_template" "infracost" {
   plugin_template_id = "infracost"
 }
@@ -105,9 +99,8 @@ resource "spacelift_plugin" "infracost" {
   stack_label        = "infracost"
   space_id           = "root"
 
-  # The API key was entered in the UI, a change here would recreate the plugin without it.
-  lifecycle {
-    ignore_changes = [parameters]
+  parameters = {
+    infracost_api_key = var.infracost_api_key
   }
 }
 
