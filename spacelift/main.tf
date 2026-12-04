@@ -5,7 +5,8 @@ import {
 }
 
 resource "spacelift_stack" "admin" {
-  name = "icarus"
+  name   = "icarus"
+  labels = ["trufflehog"]
 
   repository   = "icarus"
   branch       = "main"
@@ -49,7 +50,7 @@ resource "spacelift_space" "workloads" {
 
 resource "spacelift_stack" "gcp" {
   name   = "gcp"
-  labels = ["infracost", "trivy"]
+  labels = ["infracost", "trivy", "trufflehog"]
 
   repository   = "icarus"
   branch       = "main"
@@ -108,4 +109,16 @@ resource "spacelift_plugin" "infracost" {
   lifecycle {
     ignore_changes = [parameters]
   }
+}
+
+data "spacelift_plugin_template" "trufflehog" {
+  plugin_template_id = "trufflehog"
+}
+
+# In root so it reaches this stack and, through inheritance, the workloads space.
+resource "spacelift_plugin" "trufflehog" {
+  plugin_template_id = data.spacelift_plugin_template.trufflehog.id
+  name               = "Trufflehog"
+  stack_label        = "trufflehog"
+  space_id           = "root"
 }
