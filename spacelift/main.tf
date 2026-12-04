@@ -31,7 +31,8 @@ resource "spacelift_space" "workloads" {
 }
 
 resource "spacelift_stack" "gcp" {
-  name = "gcp"
+  name   = "gcp"
+  labels = ["infracost"]
 
   repository   = "icarus"
   branch       = "main"
