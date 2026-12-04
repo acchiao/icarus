@@ -104,6 +104,14 @@ resource "spacelift_plugin" "infracost" {
   }
 }
 
+# Hides the Infracost upgrade notice. The plugin needs the v0.10 tool in the runner image.
+resource "spacelift_environment_variable" "infracost_skip_update_check" {
+  stack_id   = spacelift_stack.gcp.id
+  name       = "INFRACOST_SKIP_UPDATE_CHECK"
+  value      = "true"
+  write_only = false
+}
+
 data "spacelift_plugin_template" "trufflehog" {
   plugin_template_id = "trufflehog"
 }
