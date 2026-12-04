@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
@@ -31,7 +33,30 @@ jobs:
 
       - name: trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          # The version below is bumped by hand, so the upgrade notice is noise.
+          TRIVY_SKIP_VERSION_CHECK: true
         with:
+          version: v0.77.0
           scan-type: config
           severity: HIGH,CRITICAL
           exit-code: 1
+
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write # super-linter posts a commit status per linter
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
+        env:
+          DEFAULT_BRANCH: main
+          # Report only, as in raccoon. Remove to make lint failures block.
+          DISABLE_ERRORS: true
+          VALIDATE_ALL_CODEBASE: true
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
