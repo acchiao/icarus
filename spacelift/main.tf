@@ -50,7 +50,7 @@ resource "spacelift_space" "workloads" {
 
 resource "spacelift_stack" "gcp" {
   name   = "gcp"
-  labels = ["infracost", "trivy", "trufflehog"]
+  labels = ["infracost-plugin", "trivy", "trufflehog"]
 
   repository   = "icarus"
   branch       = "main"
@@ -84,7 +84,7 @@ data "spacelift_plugin_template" "trivy" {
 # Attaches to stacks in this space that carry the stack_label.
 resource "spacelift_plugin" "trivy" {
   plugin_template_id = data.spacelift_plugin_template.trivy.id
-  name               = "Trivy"
+  name               = "trivy"
   stack_label        = "trivy"
   space_id           = spacelift_space.workloads.id
 }
@@ -95,8 +95,8 @@ data "spacelift_plugin_template" "infracost" {
 
 resource "spacelift_plugin" "infracost" {
   plugin_template_id = data.spacelift_plugin_template.infracost.id
-  name               = "Infracost"
-  stack_label        = "infracost"
+  name               = "infracost"
+  stack_label        = "infracost-plugin"
   space_id           = "root"
 
   parameters = {
@@ -111,7 +111,7 @@ data "spacelift_plugin_template" "trufflehog" {
 # In root so it reaches this stack and, through inheritance, the workloads space.
 resource "spacelift_plugin" "trufflehog" {
   plugin_template_id = data.spacelift_plugin_template.trufflehog.id
-  name               = "Trufflehog"
+  name               = "trufflehog"
   stack_label        = "trufflehog"
   space_id           = "root"
 }
