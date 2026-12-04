@@ -1,0 +1,26 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+      time: "09:00"
+      timezone: America/Los_Angeles
+    commit-message:
+      prefix: build
+      include: scope
+    open-pull-requests-limit: 20
+
+  - package-ecosystem: opentofu
+    directories:
+      - /gcp
+      - /spacelift
+    schedule:
+      interval: daily
+      time: "09:00"
+      timezone: America/Los_Angeles
+    commit-message:
+      prefix: build
+      include: scope
+    open-pull-requests-limit: 20
