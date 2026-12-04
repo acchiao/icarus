@@ -32,7 +32,7 @@ resource "spacelift_space" "workloads" {
 
 resource "spacelift_stack" "gcp" {
   name   = "gcp"
-  labels = ["infracost"]
+  labels = ["infracost", "trivy"]
 
   repository   = "icarus"
   branch       = "main"
@@ -57,4 +57,16 @@ resource "spacelift_gcp_service_account" "gcp" {
     "https://www.googleapis.com/auth/cloud-platform",
     "https://www.googleapis.com/auth/userinfo.email",
   ]
+}
+
+data "spacelift_plugin_template" "trivy" {
+  plugin_template_id = "trivy"
+}
+
+# Attaches to stacks in this space that carry the stack_label.
+resource "spacelift_plugin" "trivy" {
+  plugin_template_id = data.spacelift_plugin_template.trivy.id
+  name               = "Trivy"
+  stack_label        = "trivy"
+  space_id           = spacelift_space.workloads.id
 }

@@ -4,6 +4,8 @@ import {
   id       = each.key
 }
 
+# The check covers a create-time setting, these projects are imported and never created here.
+#trivy:ignore:GCP-0010
 resource "google_project" "main" {
   for_each = local.project_services
 
