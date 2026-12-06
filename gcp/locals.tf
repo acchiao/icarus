@@ -120,4 +120,8 @@ locals {
 
   # Projects that carry a service account named after the project.
   project_service_accounts = toset(["atreides-core", "atreides-development"])
+
+  # Project and region that hold the GKE cluster and its network.
+  core_project_id = google_project.main["atreides-core"].project_id
+  region          = "us-west4"
 }
