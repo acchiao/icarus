@@ -80,3 +80,40 @@ resource "spacelift_gcp_service_account" "gcp" {
     "https://www.googleapis.com/auth/userinfo.email",
   ]
 }
+
+# Installs in-cluster software. Kept apart from gcp so a cluster change cannot break this plan.
+resource "spacelift_stack" "kubernetes" {
+  name = "kubernetes"
+
+  repository   = "icarus"
+  branch       = "main"
+  project_root = "kubernetes"
+
+  space_id                         = spacelift_space.workloads.id
+  manage_state                     = true
+  protect_from_deletion            = true
+  enable_local_preview             = true
+  enable_well_known_secret_masking = true
+
+  # A tracked run applies without waiting for confirmation.
+  autodeploy = true
+
+  opentofu {
+    version = local.opentofu_version
+
+    # Shows the per-resource refresh and progress lines in run logs.
+    logging {
+      concise = false
+    }
+  }
+}
+
+# The cluster's DNS endpoint accepts this account's token once it holds a GKE role.
+resource "spacelift_gcp_service_account" "kubernetes" {
+  stack_id = spacelift_stack.kubernetes.id
+
+  token_scopes = [
+    "https://www.googleapis.com/auth/cloud-platform",
+    "https://www.googleapis.com/auth/userinfo.email",
+  ]
+}
