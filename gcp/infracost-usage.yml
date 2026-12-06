@@ -1,0 +1,5 @@
+# The pool minimum is 0, so Infracost prices no nodes unless told how many run.
+version: 0.1
+resource_usage:
+  module.gke.google_container_node_pool.pools["spot"]:
+    nodes: 1

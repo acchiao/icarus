@@ -69,7 +69,7 @@ jobs:
         run: |
           {
             echo '```text'
-            infracost breakdown --path gcp --no-color
+            infracost breakdown --path gcp --usage-file gcp/infracost-usage.yml --no-color
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -87,7 +87,5 @@ jobs:
       - uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
         env:
           DEFAULT_BRANCH: main
-          # Report only, as in raccoon. Remove to make lint failures block.
-          DISABLE_ERRORS: true
           VALIDATE_ALL_CODEBASE: true
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
