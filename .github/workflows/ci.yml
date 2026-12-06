@@ -50,6 +50,29 @@ jobs:
           version: 3.100.1
           extra_args: --results=verified,unknown
 
+  cost:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Report only. Dependabot and fork pull requests get no secret, so both steps may fail.
+      - uses: infracost/actions/setup@57439dfedd082925ec2ea437469312b772518f17 # v5.0.2
+        continue-on-error: true
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+
+      - name: infracost
+        continue-on-error: true
+        run: |
+          {
+            echo '```text'
+            infracost breakdown --path gcp --no-color
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
   lint:
     runs-on: ubuntu-latest
     permissions:
