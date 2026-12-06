@@ -1,0 +1,4 @@
+# Registry modules download their whole repo, including example manifests we never deploy.
+scan:
+  skip-dirs:
+    - "**/.terraform/modules/*/examples"
