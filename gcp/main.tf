@@ -44,7 +44,7 @@ resource "google_service_account" "project" {
 #trivy:ignore:GCP-0075
 module "network" {
   source  = "terraform-google-modules/network/google"
-  version = "~> 18.3"
+  version = "18.3.1"
 
   project_id   = local.core_project_id
   network_name = "gke-network"
@@ -88,7 +88,7 @@ module "network" {
 #trivy:ignore:GCP-0060
 module "gke" {
   source  = "terraform-google-modules/kubernetes-engine/google//modules/private-cluster"
-  version = "~> 47.1"
+  version = "47.1.0"
 
   project_id        = local.core_project_id
   name              = "main"
@@ -125,6 +125,7 @@ module "gke" {
       machine_type = "e2-standard-2"
       spot         = true
       disk_size_gb = 20
+      disk_type    = "pd-balanced"
       min_count    = 0
       max_count    = 3
       # System pods need one node until scale to zero is switched on.
@@ -133,10 +134,17 @@ module "gke" {
   ]
 }
 
+# Nodes pull images from Artifact Registry. The module's grant_registry_access would also open every bucket.
+resource "google_project_iam_member" "gke_artifact_registry" {
+  project = local.core_project_id
+  role    = "roles/artifactregistry.reader"
+  member  = "serviceAccount:${module.gke.service_account}"
+}
+
 # Private nodes have no external IPs, so they need NAT for egress.
 module "cloud_router" {
   source  = "terraform-google-modules/cloud-router/google"
-  version = "~> 9.1"
+  version = "9.1.0"
 
   project_id = local.core_project_id
   name       = "nat-router"
@@ -153,15 +161,4 @@ module "cloud_router" {
       }
     },
   ]
-}
-
-module "address" {
-  source  = "terraform-google-modules/address/google"
-  version = "~> 5.1"
-
-  project_id   = local.core_project_id
-  region       = local.region
-  names        = ["gke-ingress"]
-  address_type = "EXTERNAL"
-  network_tier = "STANDARD"
 }
