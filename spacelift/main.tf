@@ -89,6 +89,14 @@ resource "spacelift_plugin" "trivy" {
   space_id           = spacelift_space.workloads.id
 }
 
+# The plugin scans from the stack's project root, one level below the repo's trivy.yaml.
+resource "spacelift_environment_variable" "trivy_config" {
+  stack_id   = spacelift_stack.gcp.id
+  name       = "TRIVY_CONFIG"
+  value      = "../trivy.yaml"
+  write_only = false
+}
+
 data "spacelift_plugin_template" "infracost" {
   plugin_template_id = "infracost"
 }
