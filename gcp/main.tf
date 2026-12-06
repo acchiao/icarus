@@ -33,37 +33,57 @@ resource "google_service_account" "project" {
   }
 }
 
+module "network" {
+  source  = "terraform-google-modules/network/google"
+  version = "~> 18.3"
+
+  project_id   = google_project.main["atreides-core"].project_id
+  network_name = "gke-network"
+  routing_mode = "GLOBAL"
+
+  subnets = [
+    {
+      subnet_name   = "gke-subnet"
+      subnet_ip     = "10.0.0.0/20"
+      subnet_region = "us-west4"
+    },
+  ]
+
+  secondary_ranges = {
+    gke-subnet = [
+      {
+        range_name    = "ip-range-pods"
+        ip_cidr_range = "10.4.0.0/16"
+      },
+      {
+        range_name    = "ip-range-svc"
+        ip_cidr_range = "10.8.0.0/20"
+      },
+    ]
+  }
+}
+
+# The module manages the network with google-beta, and state cannot move across
+# providers, so it is forgotten here and adopted by the import below.
+removed {
+  from = google_compute_network.gke
+
+  lifecycle {
+    destroy = false
+  }
+}
+
+moved {
+  from = google_compute_subnetwork.gke
+  to   = module.network.module.subnets.google_compute_subnetwork.subnetwork["us-west4/gke-subnet"]
+}
+
 import {
-  to = google_compute_network.gke
+  to = module.network.module.vpc.google_compute_network.network
   id = "projects/atreides-core/global/networks/gke-network"
 }
 
-resource "google_compute_network" "gke" {
-  project                 = google_project.main["atreides-core"].project_id
-  name                    = "gke-network"
-  auto_create_subnetworks = false
-  routing_mode            = "GLOBAL"
-}
-
 import {
-  to = google_compute_subnetwork.gke
+  to = module.network.module.subnets.google_compute_subnetwork.subnetwork["us-west4/gke-subnet"]
   id = "projects/atreides-core/regions/us-west4/subnetworks/gke-subnet"
-}
-
-resource "google_compute_subnetwork" "gke" {
-  project       = google_project.main["atreides-core"].project_id
-  name          = "gke-subnet"
-  region        = "us-west4"
-  network       = google_compute_network.gke.id
-  ip_cidr_range = "10.0.0.0/20"
-
-  secondary_ip_range {
-    range_name    = "ip-range-pods"
-    ip_cidr_range = "10.4.0.0/16"
-  }
-
-  secondary_ip_range {
-    range_name    = "ip-range-svc"
-    ip_cidr_range = "10.8.0.0/20"
-  }
 }
