@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # trufflehog scans the commits of the push or pull request.
+          fetch-depth: 0
 
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
@@ -41,6 +43,12 @@ jobs:
           scan-type: config
           severity: HIGH,CRITICAL
           exit-code: 1
+
+      - name: trufflehog
+        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        with:
+          version: 3.100.1
+          extra_args: --results=verified,unknown
 
   lint:
     runs-on: ubuntu-latest
