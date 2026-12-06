@@ -1,6 +1,10 @@
-# The check covers a create-time setting, these projects are imported and never created here.
+# GCP-0010 covers a create-time setting, these projects are imported and never created here.
+# GCP-0079: Data Access audit logs are off to limit log volume.
 #trivy:ignore:GCP-0010
+#trivy:ignore:GCP-0079
 resource "google_project" "main" {
+  #checkov:skip=CKV_GCP_27:Create-time setting, these projects are imported and never created here.
+  #checkov:skip=CKV2_GCP_5:Data Access audit logs are off to limit log volume.
   for_each = local.project_services
 
   project_id = each.key
@@ -33,6 +37,11 @@ resource "google_service_account" "project" {
   }
 }
 
+# GCP-0029 and GCP-0076: flow logs are off to limit log volume.
+# GCP-0075: Private Google Access has no effect on a proxy-only subnet.
+#trivy:ignore:GCP-0029
+#trivy:ignore:GCP-0076
+#trivy:ignore:GCP-0075
 module "network" {
   source  = "terraform-google-modules/network/google"
   version = "~> 18.3"
@@ -71,8 +80,12 @@ module "network" {
   }
 }
 
-# The module sets GKE_METADATA through a dynamic block the check cannot read.
+# GCP-0057: the module sets GKE_METADATA through a dynamic block the check cannot read.
+# GCP-0056: network policy enforcement is off to save node CPU and memory.
+# GCP-0060: cluster logging is off on purpose, see logging_service below.
 #trivy:ignore:GCP-0057
+#trivy:ignore:GCP-0056
+#trivy:ignore:GCP-0060
 module "gke" {
   source  = "terraform-google-modules/kubernetes-engine/google//modules/private-cluster"
   version = "~> 47.1"
@@ -85,6 +98,10 @@ module "gke" {
   subnetwork        = module.network.subnets["${local.region}/gke-subnet"].name
   ip_range_pods     = "ip-range-pods"
   ip_range_services = "ip-range-svc"
+
+  cluster_resource_labels = {
+    managed-by = "opentofu"
+  }
 
   enable_private_nodes   = true
   master_ipv4_cidr_block = "172.16.0.16/28"
