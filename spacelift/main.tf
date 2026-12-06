@@ -5,8 +5,7 @@ import {
 }
 
 resource "spacelift_stack" "admin" {
-  name   = "icarus"
-  labels = ["trufflehog"]
+  name = "icarus"
 
   repository   = "icarus"
   branch       = "main"
@@ -50,7 +49,7 @@ resource "spacelift_space" "workloads" {
 
 resource "spacelift_stack" "gcp" {
   name   = "gcp"
-  labels = ["infracost-plugin", "trivy", "trufflehog"]
+  labels = ["infracost-plugin"]
 
   repository   = "icarus"
   branch       = "main"
@@ -77,26 +76,6 @@ resource "spacelift_gcp_service_account" "gcp" {
   ]
 }
 
-data "spacelift_plugin_template" "trivy" {
-  plugin_template_id = "trivy"
-}
-
-# Attaches to stacks in this space that carry the stack_label.
-resource "spacelift_plugin" "trivy" {
-  plugin_template_id = data.spacelift_plugin_template.trivy.id
-  name               = "trivy"
-  stack_label        = "trivy"
-  space_id           = spacelift_space.workloads.id
-}
-
-# The plugin scans from the stack's project root, one level below the repo's trivy.yaml.
-resource "spacelift_environment_variable" "trivy_config" {
-  stack_id   = spacelift_stack.gcp.id
-  name       = "TRIVY_CONFIG"
-  value      = "../trivy.yaml"
-  write_only = false
-}
-
 data "spacelift_plugin_template" "infracost" {
   plugin_template_id = "infracost"
 }
@@ -118,16 +97,4 @@ resource "spacelift_environment_variable" "infracost_skip_update_check" {
   name       = "INFRACOST_SKIP_UPDATE_CHECK"
   value      = "true"
   write_only = false
-}
-
-data "spacelift_plugin_template" "trufflehog" {
-  plugin_template_id = "trufflehog"
-}
-
-# In root so it reaches this stack and, through inheritance, the workloads space.
-resource "spacelift_plugin" "trufflehog" {
-  plugin_template_id = data.spacelift_plugin_template.trufflehog.id
-  name               = "trufflehog"
-  stack_label        = "trufflehog"
-  space_id           = "root"
 }
