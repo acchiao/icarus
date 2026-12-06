@@ -165,3 +165,12 @@ module "cloud_router" {
     },
   ]
 }
+
+# Lets the kubernetes Spacelift stack reach the cluster and manage every object in it.
+# GCP-0007: no narrower predefined role can create the cluster-wide RBAC objects that charts ship.
+#trivy:ignore:GCP-0007
+resource "google_project_iam_member" "kubernetes_stack" {
+  project = local.core_project_id
+  role    = "roles/container.admin"
+  member  = "serviceAccount:gcp-01m95bad2q5qeg10ttcsh9a9nk@us-spacelift.iam.gserviceaccount.com"
+}
