@@ -71,31 +71,6 @@ module "network" {
   }
 }
 
-# The module manages the network with google-beta, and state cannot move across
-# providers, so it is forgotten here and adopted by the import below.
-removed {
-  from = google_compute_network.gke
-
-  lifecycle {
-    destroy = false
-  }
-}
-
-moved {
-  from = google_compute_subnetwork.gke
-  to   = module.network.module.subnets.google_compute_subnetwork.subnetwork["us-west4/gke-subnet"]
-}
-
-import {
-  to = module.network.module.vpc.google_compute_network.network
-  id = "projects/atreides-core/global/networks/gke-network"
-}
-
-import {
-  to = module.network.module.subnets.google_compute_subnetwork.subnetwork["us-west4/gke-subnet"]
-  id = "projects/atreides-core/regions/us-west4/subnetworks/gke-subnet"
-}
-
 # The module sets GKE_METADATA through a dynamic block the check cannot read.
 #trivy:ignore:GCP-0057
 module "gke" {
