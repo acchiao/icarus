@@ -18,6 +18,7 @@ updates:
   - package-ecosystem: opentofu
     directories:
       - /gcp
+      - /kubernetes
       - /spacelift
     schedule:
       interval: daily
