@@ -17,6 +17,9 @@ resource "spacelift_stack" "admin" {
   enable_local_preview             = true
   enable_well_known_secret_masking = true
 
+  # A tracked run applies without waiting for confirmation.
+  autodeploy = true
+
   opentofu {
     version = "1.13.11"
 
@@ -65,6 +68,9 @@ resource "spacelift_stack" "gcp" {
   protect_from_deletion            = true
   enable_local_preview             = true
   enable_well_known_secret_masking = true
+
+  # A tracked run applies without waiting for confirmation.
+  autodeploy = true
 
   opentofu {
     version = "1.13.11"
