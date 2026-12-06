@@ -4,3 +4,8 @@ provider "google" {
   billing_project       = "atreides-core"
   user_project_override = true
 }
+
+provider "google-beta" {
+  billing_project       = "atreides-core"
+  user_project_override = true
+}
