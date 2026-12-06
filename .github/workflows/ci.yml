@@ -67,6 +67,4 @@ jobs:
           # Report only, as in raccoon. Remove to make lint failures block.
           DISABLE_ERRORS: true
           VALIDATE_ALL_CODEBASE: true
-          # Prettier formats the same files, and the two disagree on indentation.
-          VALIDATE_BIOME_FORMAT: false
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
