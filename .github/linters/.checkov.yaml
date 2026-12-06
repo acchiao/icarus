@@ -1,0 +1,6 @@
+# Don't report passed checks in output
+quiet: true
+
+skip-check:
+  # Registry modules take version constraints, a commit hash needs a git source.
+  - CKV_TF_1

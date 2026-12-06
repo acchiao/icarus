@@ -11,6 +11,9 @@ updates:
       prefix: build
       include: scope
     open-pull-requests-limit: 20
+    # A new release waits a week before Dependabot proposes it.
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: opentofu
     directories:
@@ -24,3 +27,6 @@ updates:
       prefix: build
       include: scope
     open-pull-requests-limit: 20
+    # A new release waits a week before Dependabot proposes it.
+    cooldown:
+      default-days: 7
