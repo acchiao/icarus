@@ -110,6 +110,9 @@ module "gke" {
   enable_private_endpoint    = true
   dns_allow_external_traffic = true
 
+  # Installs the Gateway API resources, a Gateway object then provisions a Google load balancer.
+  gateway_api_channel = "CHANNEL_STANDARD"
+
   # Cluster logs would exceed the Cloud Logging free tier.
   logging_service = "none"
 
