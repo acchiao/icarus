@@ -117,3 +117,15 @@ resource "spacelift_gcp_service_account" "kubernetes" {
     "https://www.googleapis.com/auth/userinfo.email",
   ]
 }
+
+# A gcp run that changes the endpoint triggers kubernetes after it, with the new value.
+resource "spacelift_stack_dependency" "kubernetes_gcp" {
+  stack_id            = spacelift_stack.kubernetes.id
+  depends_on_stack_id = spacelift_stack.gcp.id
+}
+
+resource "spacelift_stack_dependency_reference" "cluster_dns_endpoint" {
+  stack_dependency_id = spacelift_stack_dependency.kubernetes_gcp.id
+  output_name         = "cluster_dns_endpoint"
+  input_name          = "TF_VAR_cluster_dns_endpoint"
+}
