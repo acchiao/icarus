@@ -20,6 +20,11 @@ resource "spacelift_stack" "admin" {
 
   opentofu {
     version = "1.13.11"
+
+    # Shows the per-resource refresh and progress lines in run logs.
+    logging {
+      concise = false
+    }
   }
 }
 
@@ -64,6 +69,11 @@ resource "spacelift_stack" "gcp" {
 
   opentofu {
     version = "1.13.11"
+
+    # Shows the per-resource refresh and progress lines in run logs.
+    logging {
+      concise = false
+    }
   }
 }
 
