@@ -1,9 +1,4 @@
-# Adopts the stack created outside this config, a stack cannot create itself.
-import {
-  to = spacelift_stack.admin
-  id = "icarus"
-}
-
+# Created by hand first, a stack cannot create itself.
 resource "spacelift_stack" "admin" {
   name = "icarus"
 
@@ -21,7 +16,7 @@ resource "spacelift_stack" "admin" {
   autodeploy = true
 
   opentofu {
-    version = "1.13.11"
+    version = local.opentofu_version
 
     # Shows the per-resource refresh and progress lines in run logs.
     logging {
@@ -30,12 +25,7 @@ resource "spacelift_stack" "admin" {
   }
 }
 
-# Adopts the role attached outside this config, it is what lets this stack manage the account.
-import {
-  to = spacelift_role_attachment.admin
-  id = "STACK/01M8ZVVD608MB126XTGVVR62KR"
-}
-
+# Attached by hand first, it is what lets this stack manage the account.
 resource "spacelift_role_attachment" "admin" {
   stack_id = spacelift_stack.admin.id
   role_id  = "01M8XFBRB44GJ76QF1SMDM0N2H" # Space admin, a system role
@@ -72,7 +62,7 @@ resource "spacelift_stack" "gcp" {
   autodeploy = true
 
   opentofu {
-    version = "1.13.11"
+    version = local.opentofu_version
 
     # Shows the per-resource refresh and progress lines in run logs.
     logging {
