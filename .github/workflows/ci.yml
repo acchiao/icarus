@@ -28,7 +28,7 @@ jobs:
 
       - name: validate
         run: |
-          for dir in gcp spacelift; do
+          for dir in gcp kubernetes spacelift; do
             tofu -chdir="$dir" init -backend=false -input=false -lockfile=readonly
             tofu -chdir="$dir" validate
           done
