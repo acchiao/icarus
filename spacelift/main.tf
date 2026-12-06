@@ -56,8 +56,7 @@ resource "spacelift_space" "workloads" {
 }
 
 resource "spacelift_stack" "gcp" {
-  name   = "gcp"
-  labels = ["infracost-plugin"]
+  name = "gcp"
 
   repository   = "icarus"
   branch       = "main"
@@ -90,27 +89,4 @@ resource "spacelift_gcp_service_account" "gcp" {
     "https://www.googleapis.com/auth/cloud-platform",
     "https://www.googleapis.com/auth/userinfo.email",
   ]
-}
-
-data "spacelift_plugin_template" "infracost" {
-  plugin_template_id = "infracost"
-}
-
-resource "spacelift_plugin" "infracost" {
-  plugin_template_id = data.spacelift_plugin_template.infracost.id
-  name               = "infracost"
-  stack_label        = "infracost-plugin"
-  space_id           = "root"
-
-  parameters = {
-    infracost_api_key = var.infracost_api_key
-  }
-}
-
-# Hides the Infracost upgrade notice. The plugin needs the v0.10 tool in the runner image.
-resource "spacelift_environment_variable" "infracost_skip_update_check" {
-  stack_id   = spacelift_stack.gcp.id
-  name       = "INFRACOST_SKIP_UPDATE_CHECK"
-  value      = "true"
-  write_only = false
 }
