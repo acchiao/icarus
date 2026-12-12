@@ -121,6 +121,8 @@ module "gke" {
   monitoring_enable_managed_prometheus = false
   monitoring_enabled_components        = ["SYSTEM_COMPONENTS"]
 
+  logging_enabled_components = ["SYSTEM_COMPONENTS", "WORKLOADS"]
+
   # Scaling the cluster to zero needs 1.37.1-gke.3020000 or later, which only RAPID offers.
   release_channel    = "RAPID"
   kubernetes_version = "1.37"
