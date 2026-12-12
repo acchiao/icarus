@@ -41,7 +41,6 @@ jobs:
         with:
           version: v0.77.0
           scan-type: config
-          severity: HIGH,CRITICAL
           exit-code: 1
 
       - name: trufflehog
