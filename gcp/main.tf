@@ -120,6 +120,9 @@ module "gke" {
   release_channel    = "RAPID"
   kubernetes_version = "1.37"
 
+  # Off so a change that replaces the cluster can apply.
+  deletion_protection = false
+
   remove_default_node_pool = true
 
   node_pools = [
