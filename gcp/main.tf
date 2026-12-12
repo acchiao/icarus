@@ -81,10 +81,9 @@ module "network" {
 }
 
 # GCP-0057: the module sets GKE_METADATA through a dynamic block the check cannot read.
-# GCP-0056: network policy enforcement is off to save node CPU and memory.
-# GCP-0060: cluster logging is off on purpose, see logging_service below.
+# GCP-0052 and GCP-0060: the module unsets the legacy service fields these checks read once monitoring components are set.
 #trivy:ignore:GCP-0057
-#trivy:ignore:GCP-0056
+#trivy:ignore:GCP-0052
 #trivy:ignore:GCP-0060
 module "gke" {
   source  = "terraform-google-modules/kubernetes-engine/google//modules/private-cluster"
@@ -113,8 +112,14 @@ module "gke" {
   # Installs the Gateway API resources, a Gateway object then provisions a Google load balancer.
   gateway_api_channel = "CHANNEL_STANDARD"
 
-  # Cluster logs would exceed the Cloud Logging free tier.
-  logging_service = "none"
+  enable_vertical_pod_autoscaling = true
+
+  # Dataplane V2 enforces NetworkPolicy without the Calico add-on.
+  datapath_provider = "ADVANCED_DATAPATH"
+
+  # Managed Prometheus bills every sample, the system metrics are free.
+  monitoring_enable_managed_prometheus = false
+  monitoring_enabled_components        = ["SYSTEM_COMPONENTS"]
 
   # Scaling the cluster to zero needs 1.37.1-gke.3020000 or later, which only RAPID offers.
   release_channel    = "RAPID"
