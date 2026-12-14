@@ -1,0 +1,10 @@
+apiVersion: v2
+name: icarus
+version: 0.0.0
+dependencies:
+  - name: argo-cd
+    version: 10.20.9
+    repository: https://argoproj.github.io/argo-helm
+  - name: tailscale-operator
+    version: 1.106.5
+    repository: https://pkgs.tailscale.com/helmcharts
