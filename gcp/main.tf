@@ -168,6 +168,9 @@ module "gke" {
   enable_private_endpoint    = true
   dns_allow_external_traffic = true
 
+  add_master_webhook_firewall_rules = true
+  firewall_inbound_ports            = ["15017"]
+
   gateway_api_channel = "CHANNEL_STANDARD"
 
   enable_vertical_pod_autoscaling = true
