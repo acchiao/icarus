@@ -27,6 +27,8 @@ spec:
           profile: ambient
           global:
             platform: gke
+          cni:
+            cniBinDir: /home/kubernetes/bin
     - repoURL: https://blob.istio.io/istio-release/charts
       chart: ztunnel
       targetRevision: 1.32.1
