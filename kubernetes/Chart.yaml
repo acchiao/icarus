@@ -5,6 +5,9 @@ dependencies:
   - name: argo-cd
     version: 10.20.11
     repository: https://argoproj.github.io/argo-helm
+  - name: argocd-apps
+    version: 2.0.10
+    repository: https://argoproj.github.io/argo-helm
   - name: tailscale-operator
     version: 1.106.5
     repository: https://pkgs.tailscale.com/helmcharts
