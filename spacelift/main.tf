@@ -126,3 +126,27 @@ resource "spacelift_stack_dependency_reference" "kubernetes_service_account_emai
   output_name         = "kubernetes_service_account_email"
   input_name          = "TF_VAR_kubernetes_service_account_email"
 }
+
+resource "spacelift_stack" "tailscale" {
+  name = "tailscale"
+
+  repository   = "icarus"
+  branch       = "main"
+  project_root = "tailscale"
+
+  space_id                         = spacelift_space.workloads.id
+  manage_state                     = true
+  protect_from_deletion            = true
+  enable_local_preview             = true
+  enable_well_known_secret_masking = true
+
+  autodeploy = true
+
+  opentofu {
+    version = local.opentofu_version
+
+    logging {
+      concise = false
+    }
+  }
+}
