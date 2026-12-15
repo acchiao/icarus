@@ -41,18 +41,28 @@ resource "helm_release" "argocd" {
         defaultBackend   = { service = { name = "argocd-server", port = { number = 443 } } }
         tls              = [{ hosts = ["argocd"] }]
       }
-      }, {
-      apiVersion = "argoproj.io/v1alpha1"
-      kind       = "Application"
-      metadata   = { name = "apps" }
-      spec = {
+    }]
+  })]
+
+  depends_on = [helm_release.tailscale_operator]
+}
+
+resource "helm_release" "argocd_apps" {
+  name       = "argocd-apps"
+  repository = local.charts["argocd-apps"].repository
+  chart      = "argocd-apps"
+  version    = local.charts["argocd-apps"].version
+
+  namespace = helm_release.argocd.namespace
+
+  values = [yamlencode({
+    applications = {
+      apps = {
         project     = "default"
         source      = { repoURL = "https://github.com/acchiao/icarus.git", path = "apps", targetRevision = "main" }
         destination = { server = "https://kubernetes.default.svc", namespace = "argocd" }
         syncPolicy  = { automated = { prune = true, selfHeal = true } }
       }
-    }]
+    }
   })]
-
-  depends_on = [helm_release.tailscale_operator]
 }
