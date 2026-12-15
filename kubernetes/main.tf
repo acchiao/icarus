@@ -28,6 +28,8 @@ resource "helm_release" "argocd" {
   create_namespace = true
 
   values = [yamlencode({
+    global = { domain = "argocd.tail214a5.ts.net" }
+
     controller = { vpa = { enabled = true, updateMode = "InPlaceOrRecreate" } }
     repoServer = { vpa = { enabled = true, updateMode = "InPlaceOrRecreate" } }
     server     = { vpa = { enabled = true, updateMode = "InPlaceOrRecreate" } }
