@@ -16,6 +16,7 @@ updates:
       - /gcp
       - /kubernetes
       - /spacelift
+      - /tailscale
     schedule:
       interval: daily
       time: "09:00"
