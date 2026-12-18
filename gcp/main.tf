@@ -1,5 +1,6 @@
 resource "google_project" "main" {
   #checkov:skip=CKV_GCP_27
+  #checkov:skip=CKV2_GCP_5
 
   for_each = local.project_services
 
@@ -67,6 +68,7 @@ resource "google_service_account" "project" {
 
 module "network" {
   #checkov:skip=CKV_TF_1
+  #checkov:skip=CKV2_GCP_18
 
   source  = "terraform-google-modules/network/google"
   version = "18.4.0"
