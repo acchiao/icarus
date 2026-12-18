@@ -23,12 +23,22 @@ jobs:
         with:
           tofu_version: 1.13.11
       - run: tofu fmt -check -recursive -diff
-      - name: validate
-        run: |
-          for dir in gcp kubernetes spacelift tailscale; do
-            tofu -chdir="$dir" init -backend=false -input=false -lockfile=readonly
-            tofu -chdir="$dir" validate
-          done
+
+  validate:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [gcp, kubernetes, spacelift, tailscale]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@v2.0.2
+        with:
+          tofu_version: 1.13.11
+      - run: tofu -chdir=${{ matrix.stack }} init -backend=false -input=false -lockfile=readonly
+      - run: tofu -chdir=${{ matrix.stack }} validate
 
   audit:
     runs-on: ubuntu-26.04
