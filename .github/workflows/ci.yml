@@ -58,13 +58,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: aquasecurity/trivy-action@v0.36.0
-        env:
-          TRIVY_SKIP_VERSION_CHECK: true
+      - uses: bridgecrewio/checkov-action@v12.3151.0
         with:
-          version: v0.77.0
-          scan-type: config
-          exit-code: 1
+          config_file: .checkov.yaml
       - uses: trufflesecurity/trufflehog@v3.100.1
         with:
           version: 3.100.1
