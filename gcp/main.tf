@@ -1,6 +1,6 @@
-#trivy:ignore:GCP-0010
-#trivy:ignore:GCP-0079
 resource "google_project" "main" {
+  #checkov:skip=CKV_GCP_27
+
   for_each = local.project_services
 
   project_id = each.key
@@ -65,10 +65,9 @@ resource "google_service_account" "project" {
   }
 }
 
-#trivy:ignore:GCP-0029
-#trivy:ignore:GCP-0076
-#trivy:ignore:GCP-0075
 module "network" {
+  #checkov:skip=CKV_TF_1
+
   source  = "terraform-google-modules/network/google"
   version = "18.4.0"
 
@@ -119,6 +118,8 @@ resource "google_project_service_identity" "kms" {
 }
 
 resource "google_project_iam_member" "kms_autokey" {
+  #checkov:skip=CKV_GCP_42
+
   project = local.core_project_id
   role    = "roles/cloudkms.admin"
   member  = "serviceAccount:service-${google_project.main[local.core_project].number}@gcp-sa-cloudkms.iam.gserviceaccount.com"
@@ -142,10 +143,13 @@ resource "google_kms_key_handle" "gke" {
   }
 }
 
-#trivy:ignore:GCP-0057
-#trivy:ignore:GCP-0052
-#trivy:ignore:GCP-0060
 module "gke" {
+  #checkov:skip=CKV_TF_1
+  #checkov:skip=CKV_GCP_10
+  #checkov:skip=CKV_GCP_68
+  #checkov:skip=CKV_GCP_69
+  #checkov:skip=CKV_GCP_72
+
   source  = "terraform-google-modules/kubernetes-engine/google//modules/private-cluster"
   version = "47.1.0"
 
@@ -242,6 +246,8 @@ resource "google_project_iam_member" "gke_artifact_registry" {
 }
 
 module "cloud_router" {
+  #checkov:skip=CKV_TF_1
+
   source  = "terraform-google-modules/cloud-router/google"
   version = "9.1.0"
 
@@ -262,7 +268,6 @@ module "cloud_router" {
   ]
 }
 
-#trivy:ignore:GCP-0007
 resource "google_project_iam_member" "kubernetes_stack" {
   project = local.core_project_id
   role    = "roles/container.admin"
