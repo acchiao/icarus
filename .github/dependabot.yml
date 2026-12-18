@@ -24,6 +24,10 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    groups:
+      google:
+        patterns:
+          - hashicorp/google*
 
   - package-ecosystem: helm
     directory: /kubernetes
