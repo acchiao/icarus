@@ -24,7 +24,7 @@ resource "spacelift_stack" "admin" {
 
 resource "spacelift_role_attachment" "admin" {
   stack_id = spacelift_stack.admin.id
-  role_id  = "01M8XFBRB44GJ76QF1SMDM0N2H"
+  role_id  = var.admin_role_id
   space_id = "root"
 
   lifecycle {
