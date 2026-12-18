@@ -28,7 +28,7 @@ resource "helm_release" "argocd" {
   create_namespace = true
 
   values = [yamlencode({
-    global = { domain = "argocd.tail214a5.ts.net" }
+    global = { domain = "argocd.${var.tailnet_domain}" }
 
     controller = { vpa = { enabled = true, updateMode = "InPlaceOrRecreate" } }
     repoServer = { vpa = { enabled = true, updateMode = "InPlaceOrRecreate" } }
@@ -61,7 +61,7 @@ resource "helm_release" "argocd_apps" {
     applications = {
       apps = {
         project     = "default"
-        source      = { repoURL = "https://github.com/acchiao/icarus.git", path = "apps", targetRevision = "main" }
+        source      = { repoURL = var.apps_repository_url, path = "apps", targetRevision = "main" }
         destination = { server = "https://kubernetes.default.svc", namespace = "argocd" }
         syncPolicy  = { automated = { prune = true, selfHeal = true } }
       }
