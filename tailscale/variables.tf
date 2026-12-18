@@ -1,5 +1,5 @@
 variable "tailscale_client_id" {
-  description = "Tailscale federated identity client ID"
+  description = "Tailscale OAuth client ID"
   type        = string
 
   validation {
