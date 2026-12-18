@@ -13,26 +13,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verify:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
+
   lint:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-
       - uses: opentofu/setup-opentofu@v2.0.2
         with:
           tofu_version: 1.13.11
+      - run: tofu fmt -check -recursive -diff
 
-      - name: fmt
-        run: tofu fmt -check -recursive -diff
-
-      - name: validate
-        run: |
-          for dir in gcp kubernetes spacelift tailscale; do
-            tofu -chdir="$dir" init -backend=false -input=false -lockfile=readonly
-            tofu -chdir="$dir" validate
-          done
+  validate:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [gcp, kubernetes, spacelift, tailscale]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@v2.0.2
+        with:
+          tofu_version: 1.13.11
+      - run: tofu -chdir=${{ matrix.stack }} init -backend=false -input=false -lockfile=readonly
+      - run: tofu -chdir=${{ matrix.stack }} validate
 
   audit:
     runs-on: ubuntu-26.04
@@ -41,18 +55,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-
-      - name: trivy
-        uses: aquasecurity/trivy-action@v0.36.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         env:
           TRIVY_SKIP_VERSION_CHECK: true
         with:
           version: v0.77.0
           scan-type: config
           exit-code: 1
-
-      - name: trufflehog
-        uses: trufflesecurity/trufflehog@v3.100.1
+      - uses: trufflesecurity/trufflehog@v3.100.1
         with:
           version: 3.100.1
           extra_args: --results=verified,unknown
