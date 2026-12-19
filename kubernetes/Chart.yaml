@@ -9,5 +9,5 @@ dependencies:
     version: 2.0.10
     repository: https://argoproj.github.io/argo-helm
   - name: tailscale-operator
-    version: 1.106.5
+    version: 1.106.6
     repository: https://pkgs.tailscale.com/helmcharts
