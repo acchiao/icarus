@@ -153,7 +153,7 @@ module "gke" {
   #checkov:skip=CKV_GCP_72
 
   source  = "terraform-google-modules/kubernetes-engine/google//modules/private-cluster"
-  version = "47.1.0"
+  version = "47.2.0"
 
   project_id        = local.core_project_id
   name              = "main"
