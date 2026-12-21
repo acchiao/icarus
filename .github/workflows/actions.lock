@@ -8,7 +8,7 @@ workflows:
         - 'bridgecrewio/checkov-action@v12.3151.0'
         - 'github/gh-actions-lock@verify/v0.5.1'
         - 'opentofu/setup-opentofu@v2.0.2'
-        - 'trufflesecurity/trufflehog@v3.100.1'
+        - 'trufflesecurity/trufflehog@v3.100.2'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -30,8 +30,8 @@ dependencies:
         commit: 'sha1-a1320f892987e89d278cc92dc5adc984fb93aca4'
         owner_id: 142061836
         repo_id: 696284666
-    'trufflesecurity/trufflehog@v3.100.1':
-        ref: 'v3.100.1'
-        commit: 'sha1-4ef51f69ca6347aaa76a5e64a87eac9c0c909f71'
+    'trufflesecurity/trufflehog@v3.100.2':
+        ref: 'v3.100.2'
+        commit: 'sha1-1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821'
         owner_id: 79229934
         repo_id: 77726177
