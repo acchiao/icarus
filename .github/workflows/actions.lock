@@ -5,7 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
-        - 'bridgecrewio/checkov-action@v12.3151.0'
+        - 'bridgecrewio/checkov-action@v12.3156.0'
         - 'github/gh-actions-lock@verify/v0.5.1'
         - 'opentofu/setup-opentofu@v2.0.2'
         - 'trufflesecurity/trufflehog@v3.100.1'
@@ -15,9 +15,9 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'bridgecrewio/checkov-action@v12.3151.0':
-        ref: 'v12.3151.0'
-        commit: 'sha1-172e92467db810283fc976574dcdd08a704bc432'
+    'bridgecrewio/checkov-action@v12.3156.0':
+        ref: 'v12.3156.0'
+        commit: 'sha1-fdf85bc60e61da6ec67adebb33609976e3ad7c31'
         owner_id: 48174253
         repo_id: 256738016
     'github/gh-actions-lock@verify/v0.5.1':
